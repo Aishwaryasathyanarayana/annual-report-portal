@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student · VCE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">VCE</div>
+        <span>Student Dashboard</span>
+        <button class="btn" style="margin-left:auto;" onclick="logout()">Logout</button>
+    </div>
+    <div class="container">
+        <h2>My Mid Marks</h2>
+        <div class="card" id="marksTable"></div>
+
+        <h2 style="margin-top:2rem;">Upload Certificate</h2>
+        <div class="card">
+            <input type="file" id="certFile">
+            <button class="btn btn-primary" onclick="uploadCert()">Upload</button>
+            <p id="uploadMsg"></p>
+        </div>
+
+        <h2 style="margin-top:2rem;">My Certificates</h2>
+        <div class="card" id="certList"></div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'index.html';
+
+        async function loadMarks() {
+            const res = await fetch('http://localhost:5000/api/student/marks', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            let html = '<table><tr><th>Subject</th><th>Marks</th></tr>';
+            for (let [sub, mark] of Object.entries(data.marks)) {
+                html += `<tr><td>${sub}</td><td>${mark}</td></tr>`;
+            }
+            html += '</table>';
+            document.getElementById('marksTable').innerHTML = html;
+        }
+
+        async function uploadCert() {
+            const file = document.getElementById('certFile').files[0];
+            if (!file) return;
+            const res = await fetch('http://localhost:5000/api/student/upload', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ filename: file.name })
+            });
+            if (res.ok) {
+                document.getElementById('uploadMsg').innerText = 'Uploaded (demo)';
+                loadCerts(); // refresh list
+            }
+        }
+
+        async function loadCerts() {
+            // For demo, just show dummy data (or you can add a real endpoint)
+            document.getElementById('certList').innerHTML = '<p>NPTEL, Workshop (demo)</p>';
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadMarks();
+        loadCerts();
+    </script>
+</body>
+</html>

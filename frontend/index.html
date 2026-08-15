@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vardhaman · Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+        body {
+            /* Replace 'college-bg.jpg' with your actual image path */
+            background: url('C:\\Users\\aishw\\eucalyptus\\frontend\\cllgimg.png') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 460px;
+        }
+        .login-card {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 36px;
+            padding: 2.5rem 2rem 2rem;
+            box-shadow: 0 30px 50px -20px rgba(0,35,65,0.3);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        .college-brand {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .college-brand h1 {
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: #0b3b5c;
+            line-height: 1.2;
+        }
+        .college-brand h1 span {
+            display: block;
+            font-weight: 600;
+            font-size: 1.4rem;
+            color: #c54c1e;
+            margin-top: 4px;
+        }
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #1e3a5f;
+            margin-bottom: 6px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            font-size: 1rem;
+            background: #f0f5fc;
+            border: 2px solid transparent;
+            border-radius: 30px;
+            outline: none;
+            transition: 0.2s;
+            color: #0b3b5c;
+        }
+        .input-group input:focus {
+            border-color: #c54c1e;
+            background: #ffffff;
+            box-shadow: 0 4px 12px rgba(197,76,30,0.15);
+        }
+        .input-group input::placeholder {
+            color: #95aec9;
+        }
+        .signin-btn {
+            width: 100%;
+            background: #0b3b5c;
+            border: none;
+            padding: 1rem;
+            border-radius: 40px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+            box-shadow: 0 8px 18px rgba(11,59,92,0.3);
+        }
+        .signin-btn:hover {
+            background: #0e4b73;
+            transform: scale(1.02);
+        }
+        .demo-creds {
+            margin-top: 2.5rem;
+            background: #e9f0f9;
+            border-radius: 28px;
+            padding: 1.4rem 1.2rem;
+            text-align: center;
+        }
+        .demo-creds p {
+            font-weight: 600;
+            color: #1e3a5f;
+            margin-bottom: 0.8rem;
+        }
+        .demo-creds ul {
+            list-style: none;
+            font-size: 0.9rem;
+            color: #2d4e6e;
+        }
+        .demo-creds li {
+            margin-bottom: 0.4rem;
+        }
+        .demo-creds li i {
+            color: #c54c1e;
+            width: 20px;
+            margin-right: 6px;
+        }
+        .footer-note {
+            margin-top: 1.8rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #6b8aa8;
+        }
+        #loginError {
+            color: #c54c1e;
+            font-weight: 500;
+            margin-top: 1rem;
+            text-align: center;
+            background: #ffeae3;
+            padding: 0.5rem;
+            border-radius: 50px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="college-brand">
+                <h1>VARDHAMAN <span>College of Engineering</span></h1>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="your.email@example.com" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="signin-btn">Sign In</button>
+            </form>
+            <div id="loginError"></div>
+            <div class="demo-creds">
+                <p><i class="fas fa-info-circle"></i> Demo Credentials:</p>
+                <ul>
+                    <li><i class="fas fa-user-shield"></i> Admin: admin@vce.edu / admin123</li>
+                    <li><i class="fas fa-chalkboard-teacher"></i> Faculty: faculty@vce.edu / faculty123</li>
+                    <li><i class="fas fa-user-graduate"></i> Student: student@vce.edu / student123</li>
+                </ul>
+            </div>
+            <div class="footer-note">
+                <i class="far fa-copyright"></i> 2024 Vardhaman College of Engineering. All rights reserved.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.style.display = 'none';
+
+            // Determine role from email prefix
+            let role = null;
+            if (email.startsWith('admin@')) role = 'admin';
+            else if (email.startsWith('faculty@')) role = 'faculty';
+            else if (email.startsWith('student@')) role = 'student';
+            else {
+                errorDiv.textContent = 'Please use a valid demo email (admin@, faculty@, student@)';
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                const res = await fetch('http://localhost:5000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: email, password, role })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('role', data.role);
+                    window.location.href = `${data.role}.html`;  // redirects to student.html, faculty.html, or admin.html
+                } else {
+                    const err = await res.json();
+                    errorDiv.textContent = err.message || 'Login failed.';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (err) {
+                errorDiv.textContent = 'Cannot connect to server. Make sure backend is running on port 5000.';
+                errorDiv.style.display = 'block';
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin · VCE</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">VCE</div>
+        <span>Admin Analytics</span>
+        <button class="btn" style="margin-left:auto;" onclick="logout()">Logout</button>
+    </div>
+    <div class="container">
+        <h2>Branch Performance</h2>
+        <div class="card" id="branchTable"></div>
+
+        <h2 style="margin-top:2rem;">Pass/Fail Bar Chart</h2>
+        <div class="card">
+            <canvas id="branchChart" width="400" height="200"></canvas>
+        </div>
+
+        <h2 style="margin-top:2rem;">Annual Summary</h2>
+        <div class="card" id="summary"></div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'index.html';
+
+        async function loadBranchStats() {
+            const res = await fetch('http://localhost:5000/api/admin/branch-stats', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const stats = await res.json();
+            let html = '<table><tr><th>Branch</th><th>Pass %</th><th>Fail %</th><th>Low Graders</th><th>Missing Certs</th></tr>';
+            stats.forEach(s => {
+                html += `<tr><td>${s.branch}</td><td>${s.passPercent}%</td><td>${s.failPercent}%</td><td>${s.lowGraders}</td><td>${s.missingCerts}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('branchTable').innerHTML = html;
+
+            const totalStudents = stats.reduce((acc, s) => acc + s.total, 0);
+            const totalPass = stats.reduce((acc, s) => acc + Math.round(s.passPercent/100 * s.total), 0);
+            const overallPass = totalStudents ? Math.round((totalPass/totalStudents)*100) : 0;
+            document.getElementById('summary').innerHTML = `<p>Overall Pass %: ${overallPass}% | Total Students: ${totalStudents}</p>`;
+        }
+
+        async function loadChart() {
+            const res = await fetch('http://localhost:5000/api/admin/chart-data', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            const ctx = document.getElementById('branchChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.branches,
+                    datasets: [
+                        { label: 'Pass %', data: data.passData, backgroundColor: '#1b6b50' },
+                        { label: 'Fail %', data: data.failData, backgroundColor: '#a62c4a' }
+                    ]
+                },
+                options: { scales: { y: { beginAtZero: true, max: 100 } } }
+            });
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadBranchStats();
+        loadChart();
+    </script>
+</body>
+</html>

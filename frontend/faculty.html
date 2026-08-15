@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Faculty · VCE</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">VCE</div>
+        <span>Faculty Dashboard</span>
+        <button class="btn" style="margin-left:auto;" onclick="logout()">Logout</button>
+    </div>
+    <div class="container">
+        <h2>Students with Low Grades (<40)</h2>
+        <div class="card" id="lowGrades"></div>
+
+        <h2 style="margin-top:2rem;">Certificate Status</h2>
+        <div class="card" id="certStatus"></div>
+    </div>
+    <script>
+        const token = localStorage.getItem('token');
+        if (!token) window.location.href = 'index.html';
+
+        async function loadLowGrades() {
+            const res = await fetch('http://localhost:5000/api/faculty/low-grades', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            let html = '<table><tr><th>Name</th><th>Branch</th><th>Low Subjects</th></tr>';
+            data.forEach(s => {
+                html += `<tr class="low-grade"><td>${s.name}</td><td>${s.branch}</td><td>${s.lowSubjects.join(', ')}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('lowGrades').innerHTML = html;
+        }
+
+        async function loadCertStatus() {
+            const res = await fetch('http://localhost:5000/api/faculty/certificate-status', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            let html = '<table><tr><th>Name</th><th>Branch</th><th>Certificates</th><th>Status</th></tr>';
+            data.forEach(s => {
+                const status = s.missing ? '❌ Missing' : '✅ Submitted';
+                html += `<tr ${s.missing ? 'class="missing"' : ''}><td>${s.name}</td><td>${s.branch}</td><td>${s.certificates.join(', ') || '—'}</td><td>${status}</td></tr>`;
+            });
+            html += '</table>';
+            document.getElementById('certStatus').innerHTML = html;
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        loadLowGrades();
+        loadCertStatus();
+    </script>
+</body>
+</html>
